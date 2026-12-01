@@ -6,46 +6,55 @@ let
     nixpkgs
     self
     ;
+  inherit (nixpkgs) lib;
 
   mkSystem =
     {
+      defaultSystem,
       eval,
       moduleSet,
-      platform,
-      defaultArch,
     }:
-    name:
+    host:
     {
-      arch ? defaultArch,
+      system ? defaultSystem,
     }:
+    let
+      inputs' = lib.mapAttrs (
+        _: input:
+        lib.attrsets.genAttrs (builtins.filter (cat: (input.${cat} or { }) ? ${system}) [
+          "checks"
+          "devShells"
+          "formatter"
+          "packages"
+        ]) (cat: input.${cat}.${system})
+      ) inputs;
+    in
     eval {
       modules = self.lib.importModules [
-        (self + "/hosts/${name}")
+        (self + "/hosts/${host}")
         (self + "/modules/common")
         (self + "/modules/${moduleSet}")
         {
-          nixpkgs.hostPlatform = arch + "-" + platform;
-          networking.hostName = name;
+          networking.hostName = host;
+          nixpkgs.hostPlatform = system;
         }
       ];
 
-      specialArgs = { inherit inputs self; };
+      specialArgs = { inherit inputs inputs' self; };
     };
 in
 {
   inherit mkSystem;
 
   darwin = mkSystem {
+    defaultSystem = "aarch64-darwin";
     eval = darwin.lib.darwinSystem;
     moduleSet = "darwin";
-    platform = "darwin";
-    defaultArch = "aarch64";
   };
 
   nixos = mkSystem {
+    defaultSystem = "x86_64-linux";
     eval = nixpkgs.lib.nixosSystem;
     moduleSet = "nixos";
-    platform = "linux";
-    defaultArch = "x86_64";
   };
 }
