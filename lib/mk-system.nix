@@ -19,7 +19,7 @@ let
       system ? defaultSystem,
     }:
     let
-      inputs' = lib.mapAttrs (
+      inputs' = builtins.mapAttrs (
         _: input:
         lib.attrsets.genAttrs (builtins.filter (cat: (input.${cat} or { }) ? ${system}) [
           "checks"
