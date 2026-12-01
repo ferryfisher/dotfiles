@@ -22,27 +22,27 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "brew",
-    "rev": "3e47189a707c739ee1278a28a3b845f5834574e6",
-    "narHash": "sha256-8qp8StbMuOtXNqnfLa2ABjB+pIdHJBax5LJCs2eMhKQ=",
-    "lastModified": 1795051546,
+    "rev": "17fbd1a26be5a232c38ce78383adb3dd67c6eb13",
+    "narHash": "sha256-G1xg6CcLvXs8MnPe27lZZ2kedrJ9UNT4Nwrboc94lI4=",
+    "lastModified": 1795980314,
     "archive": {
-      "hash": "sha256-XoGf3vHRm4833Us3QV0WQ/Tx4qAjI0zFT35fMMG1uDw=",
-      "outHash": "sha256-lnC5woSA/iDkpoXtl4BlocDoJraWK7/T/TnUF//yOEY="
+      "hash": "sha256-FnCU0Re1jmC6Js0B63xwrUmjbDYNIkxNX34jkgTrGxc=",
+      "outHash": "sha256-uyEbUhb6n5hHgxhJgPEfrG7qjxIeKsK1EHMNIMyzKqQ="
     },
     "public": true,
-    "tag": "7.0.15",
-    "version": "7.0.15"
+    "tag": "7.0.18",
+    "version": "7.0.18"
   },
   "homebrew-cask": {
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-cask",
-    "rev": "ea7ef4c66f210bacd5b0c37a1eb4dcbd665d8366",
-    "narHash": "sha256-dDz5n4CitfVCvhkbCe2LDR3cwr+aJCQQWlnZD8fQBOQ=",
-    "lastModified": 1795429400,
+    "rev": "bc0f2ec5d40969f983170a34277a56f21ab92869",
+    "narHash": "sha256-20ZaztTa3w6nGFx4JiAv/cgk1QOB9926JFIj3p5J+IE=",
+    "lastModified": 1796114757,
     "archive": {
-      "hash": "sha256-vP7uL4Gx51qeX9vXktReUIshf8V8mPEmA8ssLWp5uPE=",
-      "outHash": "sha256-39kSIGQPQcvX6OsKTKC59iqScp+tLM6TCrHaeBzQ5SY="
+      "hash": "sha256-zBMFRXe0rJbUsGmCmRGvxb4NYSw8U8g5z5jIyYrGNXs=",
+      "outHash": "sha256-Kr/RAKnHmlaC/1pCGMYmySIJTI+D6+8t2lLaEzVG7tw="
     },
     "public": true
   },
@@ -50,12 +50,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-core",
-    "rev": "e98970b43567ba366e57e8147201844fc5f7920b",
-    "narHash": "sha256-BR7NyAXFOabM+W+aQqISH+BsiF/eYoHUgkqCRs7FVbk=",
-    "lastModified": 1795428936,
+    "rev": "354c63470352aab7f798b9f62782e40d80766e1f",
+    "narHash": "sha256-RIl4icvePTPKGhlZF9Wqtus0YRIItpOAJF0aAOZy7uk=",
+    "lastModified": 1796121251,
     "archive": {
-      "hash": "sha256-xrSAdJUwvnbL8Dkx+rRCPdb7Z8ezmzXN1VUm+K7Gx9o=",
-      "outHash": "sha256-Ac20XRah6YmIJn6+BnODz4ETbpDJIK84kCesehoXRhs="
+      "hash": "sha256-nr1axCGhDerkBqumaB56YiufwbrxkLl0bflOnzWNhOc=",
+      "outHash": "sha256-DJmHwmuv97Npx9yAsRGAHiCHzq39q9rEmbbexwyjnqM="
     },
     "public": true
   },
