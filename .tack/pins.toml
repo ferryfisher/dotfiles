@@ -5,16 +5,16 @@ nixpkgs = "nixpkgs"
 type = "fetch"
 
 [inputs.brew.homebrew]
-frozen = "17fbd1a26be5a232c38ce78383adb3dd67c6eb13"
+frozen = "b8443ca5951c6e793802490f83ebfab3c45aa338"
 tag = "{version}"
 url = "github:Homebrew/brew"
 
 [inputs.brew.homebrew-cask]
-frozen = "bc0f2ec5d40969f983170a34277a56f21ab92869"
+frozen = "e1bc46fb433a577bd14b3ac8b9602f8a078633af"
 url = "github:Homebrew/homebrew-cask"
 
 [inputs.brew.homebrew-core]
-frozen = "354c63470352aab7f798b9f62782e40d80766e1f"
+frozen = "e2b5ab27ef45056784cfb28fd3409f29918ad082"
 url = "github:Homebrew/homebrew-core"
 
 [inputs.darwin]
