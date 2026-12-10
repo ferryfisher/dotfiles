@@ -5,11 +5,9 @@ let
   inherit (lib.types) str;
 in
 {
-  options.me = builtins.mapAttrs (_: mkOption) {
-    mainUser = {
-      default = "ferry";
-      description = "Main user's username";
-      type = str;
-    };
+  options.me.mainUser = mkOption {
+    default = "ferry";
+    description = "Main user's username";
+    type = str;
   };
 }

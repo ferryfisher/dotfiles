@@ -1,5 +1,3 @@
 {
-  system.defaults = {
-    NSGlobalDomain._HIHideMenuBar = false;
-  };
+  system.defaults.NSGlobalDomain._HIHideMenuBar = false;
 }

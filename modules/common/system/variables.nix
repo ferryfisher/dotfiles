@@ -1,13 +1,9 @@
-{ config, ... }:
-
-let
-  inherit (config) preferences;
-in
 {
-  environment.variables = with preferences; {
-    EDITOR = editor;
-    MANPAGER = manpager;
-    SHELL = shell;
-    TERMINAL = terminal;
+  environment.variables = {
+    TERMINAL = "ghostty";
+
+    GNUPGHOME = "\${XDG_DATA_HOME:-$HOME/.local/share}/gnupg";
+    HISTFILE = "\${XDG_STATE_HOME:-$HOME/.local/state}/bash/history";
+    INPUTRC = "\${XDG_CONFIG_HOME:-$HOME/.config}/readline/inputrc";
   };
 }
