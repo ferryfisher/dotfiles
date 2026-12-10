@@ -4,10 +4,22 @@
     silent = true;
     nix-direnv.enable = true;
 
-    settings = {
-      global = {
-        strict_env = true;
-      };
-    };
+    settings.global.strict_env = true;
+
+    direnvrcExtra = ''
+      : "''${XDG_CACHE_HOME:="$HOME/.cache"}"
+      declare -A direnv_layout_dirs
+
+      direnv_layout_dir() {
+        if [[ -z ''${direnv_layout_dirs[$PWD]:-} ]]; then
+          local hash path
+          hash="$(sha1sum - <<< "$PWD")"
+          path="''${PWD//[^a-zA-Z0-9]/-}"
+          direnv_layout_dirs[$PWD]="$XDG_CACHE_HOME/direnv/layouts/''${hash%% *}$path"
+        fi
+
+        printf '%s\n' "''${direnv_layout_dirs[$PWD]}"
+      }
+    '';
   };
 }
