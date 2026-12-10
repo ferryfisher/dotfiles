@@ -13,7 +13,6 @@
     "source": "~/.config/fastfetch/logo.txt",
   },
   "modules": [
-    "sup",
     "title",
     "separator",
     "host",
