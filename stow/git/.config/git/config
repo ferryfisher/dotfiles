@@ -8,7 +8,6 @@
 [core]
     abbrev = 12
     autocrlf = input
-    excludesFile = ~/.gitignore_global
     safecrlf = true
 [diff]
     algorithm = histogram
@@ -17,7 +16,6 @@
     renames = true
     submodule = log
     tool = nvim_difftool
-    wordDiff = true
     wsErrorHighlight = all
 [difftool "nvim_difftool"]
     cmd = nvim -c \"packadd nvim.difftool\" -d \"$LOCAL\" \"$REMOTE\"
@@ -52,5 +50,5 @@
     pushInsteadOf = https://gitlab.com/
 [user]
     email = 217118383+ferryfisher@users.noreply.github.com
-    name =  Ferry
+    name = Ferry
     signingKey = 99E289A14A9C264C
