@@ -61,17 +61,17 @@ return {
     {
       "<leader>gc",
       "<cmd>FzfLua git_commits<cr>",
-      desc = "git_commits FzfLua",
+      desc = "FzfLua git_commits",
     },
     {
       "<leader>gs",
       "<cmd>FzfLua git_status<cr>",
-      desc = "git_status FzfLua",
+      desc = "FzfLua git_status",
     },
     {
       "<leader>gf",
       "<cmd>FzfLua git_files<cr>",
-      desc = "git_files FzfLua",
+      desc = "FzfLua git_files",
     },
   },
 

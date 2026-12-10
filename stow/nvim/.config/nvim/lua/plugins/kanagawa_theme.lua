@@ -39,7 +39,7 @@ return {
         IndentLine = { fg = ui.whitespace },
         IndentLineCurrent = { fg = ui.special },
         LineNr = { fg = theme.syn.comment },
-        LazyNormal = { bg = theme.ui.bg_m3, fg = theme.ui.fg_dim },
+        LazyNormal = { bg = ui.bg_m3, fg = ui.fg_dim },
         NormalFloat = { bg = "NONE" },
         Pmenu = { fg = ui.shade0, bg = ui.bg_dim },
         PmenuKind = { fg = ui.shade0, bg = ui.bg_dim },

@@ -1,9 +1,12 @@
 local api = vim.api
+local get_buf_var = api.nvim_buf_get_var
+local set_buf_var = api.nvim_buf_set_var
 local redraw = api.nvim__redraw
 local diagnostic = vim.diagnostic
 local lsp = vim.lsp
 local schedule = vim.schedule
 local next = next
+local pcall = pcall
 
 local basename
 local dirname
@@ -16,6 +19,10 @@ end
 local statusline = "%{%get(b:, 'ferry_statusline', '')%}"
 local buffers = {}
 local redraw_pending = {}
+
+local function escape(value)
+  return (value:gsub("%%", "%%%%"))
+end
 
 local function highlight(group, value)
   return "%#" .. group .. "#" .. value .. "%*"
@@ -48,16 +55,14 @@ local function refresh(buffer)
     .. " ("
     .. "%{toupper(strpart(&ft, 0, 1)) . strpart(&ft, 1)}"
     .. (buffer.diagnostics ~= "" and " " .. buffer.diagnostics or "")
-    .. ")"
-    .. " "
-    .. "%P (L%-3l, C%-2c)"
+    .. ") %P (L%-3l, C%-2c)"
 
   if value == buffer.statusline then
     return
   end
 
   buffer.statusline = value
-  vim.b[buffer.bufnr].ferry_statusline = value
+  set_buf_var(buffer.bufnr, "ferry_statusline", value)
   request_redraw(buffer.bufnr)
 end
 
@@ -74,42 +79,29 @@ end
 
 local update_diagnostics
 do
+  local count = diagnostic.count
+  local is_enabled = diagnostic.is_enabled
   local severity = diagnostic.severity
+  local ERROR = severity.ERROR
+  local WARN = severity.WARN
+  local INFO = severity.INFO
 
-  local function render(diagnostics)
-    local errors, warnings, infos = 0, 0, 0
-
-    for _, item in next, diagnostics do
-      if item.severity == severity.ERROR then
-        errors = errors + 1
-      elseif item.severity == severity.WARN then
-        warnings = warnings + 1
-      elseif item.severity == severity.INFO then
-        infos = infos + 1
-      end
-    end
-
-    return "["
-      .. highlight("DiagnosticError", errors)
-      .. " "
-      .. highlight("DiagnosticWarn", warnings)
-      .. " "
-      .. highlight("DiagnosticInfo", infos)
-      .. "]"
-  end
-
-  update_diagnostics = function(buffer, diagnostics)
+  update_diagnostics = function(buffer)
     local bufnr = buffer.bufnr
 
-    if
-      not diagnostic.is_enabled({ bufnr = bufnr })
-      or not next(lsp.get_clients({ bufnr = bufnr }))
-    then
+    if buffer.lsp == "" or not is_enabled({ bufnr = bufnr }) then
       buffer.diagnostics = ""
       return
     end
 
-    buffer.diagnostics = render(diagnostics)
+    local counts = count(bufnr)
+    buffer.diagnostics = "["
+      .. highlight("DiagnosticError", counts[ERROR] or 0)
+      .. " "
+      .. highlight("DiagnosticWarn", counts[WARN] or 0)
+      .. " "
+      .. highlight("DiagnosticInfo", counts[INFO] or 0)
+      .. "]"
   end
 end
 
@@ -128,12 +120,11 @@ do
     dos = "\\",
     mac = "/",
   }
+  local flags = "%{&ro ? (&mod ? '%*' : '%%') : (&mod ? '**' : '--')}"
 
   local function render(options, name)
     local path = name == "" and "[No Name]"
-      or format("%s/%s", basename(dirname(name)), basename(name))
-    local flags = options.readonly and (options.modified and "%*" or "%%")
-      or (options.modified and "**" or "--")
+      or escape(format("%s/%s", basename(dirname(name)), basename(name)))
 
     return (encoding[options.fileencoding] or "-")
       .. (o.encoding == "utf-8" and "U" or "")
@@ -144,13 +135,15 @@ do
   end
 
   update_file = function(buffer)
-    buffer.file = render(bo[buffer.bufnr], api.nvim_buf_get_name(buffer.bufnr))
+    local bufnr = buffer.bufnr
+    buffer.file = render(bo[bufnr], api.nvim_buf_get_name(bufnr))
   end
 end
 
 local update_git
 local stop_git
 do
+  local bo = vim.bo
   local schedule_wrap = vim.schedule_wrap
   local system = vim.system
   local trim = vim.trim
@@ -160,10 +153,10 @@ do
       return ""
     end
 
-    return (head ~= "" and highlight("GitHead", "Git:" .. head) or "")
-      .. (added > 0 and " " .. highlight("GitAdd", "+" .. added) or "")
-      .. (changed > 0 and " " .. highlight("GitChange", "~" .. changed) or "")
-      .. (removed > 0 and " " .. highlight("GitDelete", "-" .. removed) or "")
+    return (head ~= "" and "Git:" .. escape(head) or "")
+      .. (added > 0 and " " .. highlight("diffAdded", "+" .. added) or "")
+      .. (changed > 0 and " " .. highlight("diffChanged", "~" .. changed) or "")
+      .. (removed > 0 and " " .. highlight("diffRemoved", "-" .. removed) or "")
   end
 
   local function diffstat(stdout)
@@ -171,7 +164,7 @@ do
     local from = 1
 
     while true do
-      local _, finish, old, new = stdout:find("@@ %-%d+,?(%d*) %+%d+,?(%d*)", from)
+      local _, finish, old, new = stdout:find("\n@@ %-%d+,?(%d*) %+%d+,?(%d*) @@", from)
 
       if not finish then
         return added, changed, removed
@@ -227,13 +220,12 @@ do
 
         buffer.git_process = nil
 
+        local added, changed, removed = 0, 0, 0
         if result.code == 0 then
-          local added, changed, removed = diffstat(result.stdout or "")
-          buffer.git = render(head, added, changed, removed)
-        else
-          buffer.git = render(head, 0, 0, 0)
+          added, changed, removed = diffstat(result.stdout or "")
         end
 
+        buffer.git = render(head, added, changed, removed)
         refresh(buffer)
       end)
     )
@@ -261,13 +253,14 @@ do
           return
         end
 
-        if result.code == 0 then
-          start_diff(buffer, trim(result.stdout or ""), name)
-        else
+        if result.code ~= 0 then
           buffer.git_process = nil
           buffer.git = ""
           refresh(buffer)
+          return
         end
+
+        start_diff(buffer, trim(result.stdout or ""), name)
       end)
     )
 
@@ -275,9 +268,9 @@ do
   end
 
   local function gitsigns(bufnr)
-    local value = vim.b[bufnr].gitsigns_status_dict
+    local ok, value = pcall(get_buf_var, bufnr, "gitsigns_status_dict")
 
-    if type(value) ~= "table" then
+    if not ok or type(value) ~= "table" then
       return
     end
 
@@ -289,6 +282,13 @@ do
 
   update_git = function(buffer)
     local bufnr = buffer.bufnr
+
+    if bo[bufnr].buftype ~= "" then
+      stop_git(buffer)
+      buffer.git = ""
+      return
+    end
+
     local head, added, changed, removed = gitsigns(bufnr)
 
     if head ~= nil then
@@ -297,9 +297,7 @@ do
       return
     end
 
-    if buffer.git_process then
-      return
-    end
+    stop_git(buffer)
 
     local name = api.nvim_buf_get_name(bufnr)
 
@@ -309,12 +307,6 @@ do
     end
 
     start_head(buffer, name)
-  end
-
-  for _, name in next, { "Add", "Change", "Delete" } do
-    api.nvim_set_hl(0, "Git" .. name, {
-      fg = api.nvim_get_hl(0, { name = "Diff" .. name }).bg,
-    })
   end
 end
 
@@ -326,7 +318,8 @@ do
   local function render(clients, detached)
     local count = 0
 
-    for _, client in next, clients do
+    for i = 1, #clients do
+      local client = clients[i]
       if client.id ~= detached then
         count = count + 1
         names[count] = client.name
@@ -372,18 +365,18 @@ do
   local set_option = api.nvim_set_option_value
   local win_type = vim.fn.win_gettype
 
-  local function install(buffer)
-    if win_type(0) ~= "" or api.nvim_win_get_buf(0) ~= buffer.bufnr then
+  local function install(win, buffer)
+    if not buffer or win_type(win) ~= "" or api.nvim_win_get_buf(win) ~= buffer.bufnr then
       return
     end
 
-    set_option("statusline", statusline, { win = 0 })
+    set_option("statusline", statusline, { win = win })
   end
 
   local function update_all(buffer)
     update_file(buffer)
     update_lsp(buffer)
-    update_diagnostics(buffer, diagnostic.get(buffer.bufnr))
+    update_diagnostics(buffer)
     update_git(buffer)
     refresh(buffer)
   end
@@ -404,10 +397,10 @@ do
     buffers[bufnr] = buffer
 
     update_all(buffer)
-    install(buffer)
+    return buffer
   end
 
-  autocmd("BufDelete", {
+  autocmd({ "BufDelete", "BufWipeout" }, {
     group = group,
     callback = function(args)
       local buf = args.buf
@@ -418,38 +411,38 @@ do
     end,
   })
 
-  autocmd({ "BufEnter", "BufFilePost", "FileType" }, {
+  autocmd({ "BufEnter", "BufFilePost", "BufWritePost" }, {
     group = group,
     callback = function(args)
       local buffer = buffers[args.buf]
 
       if buffer then
         update_all(buffer)
-      else
-        initialize(args.buf)
+        return
       end
+
+      install(0, initialize(args.buf))
     end,
   })
 
   autocmd("BufWinEnter", {
     group = group,
     callback = function(args)
-      install(buffers[args.buf])
+      install(0, buffers[args.buf] or initialize(args.buf))
     end,
   })
 
   autocmd("DiagnosticChanged", {
     group = group,
     callback = function(args)
-      update_buffer(args.buf, update_diagnostics, args.data.diagnostics)
+      update_buffer(args.buf, update_diagnostics)
     end,
   })
 
   autocmd({ "LspAttach", "LspDetach" }, {
     group = group,
     callback = function(args)
-      local bufnr = args.buf
-      local buffer = buffers[bufnr]
+      local buffer = buffers[args.buf]
 
       if not buffer then
         return
@@ -458,7 +451,10 @@ do
       local detached = args.event == "LspDetach" and args.data.client_id or nil
 
       update_lsp(buffer, detached)
-      update_diagnostics(buffer, diagnostic.get(args.buf))
+      if buffer.lsp == "" then
+        buffer.progress = ""
+      end
+      update_diagnostics(buffer)
       refresh(buffer)
     end,
   })
@@ -480,9 +476,10 @@ do
 
   autocmd("OptionSet", {
     group = group,
-    pattern = { "fileencoding", "fileformat", "modified", "readonly" },
-    callback = function()
-      update_buffer(api.nvim_get_current_buf(), update_file)
+    pattern = { "fileencoding", "fileformat" },
+    callback = function(args)
+      local buf = args.buf ~= 0 and args.buf or api.nvim_get_current_buf()
+      update_buffer(buf, update_file)
     end,
   })
 
@@ -494,5 +491,10 @@ do
     end,
   })
 
-  initialize(api.nvim_get_current_buf())
+  local wins = api.nvim_list_wins()
+  for i = 1, #wins do
+    local win = wins[i]
+    local buf = api.nvim_win_get_buf(win)
+    install(win, buffers[buf] or initialize(buf))
+  end
 end

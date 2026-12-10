@@ -37,8 +37,8 @@ do
     "zig",
   }
 
-  local auxillary_parsers = { "comment", "luadoc" }
-  local has_auxillary = false
+  local auxiliary_parsers = { "comment", "luadoc" }
+  local installed
 
   autocmd("FileType", {
     desc = "Treesitter",
@@ -46,36 +46,47 @@ do
     group = group,
     callback = function(opts)
       local buf = opts.buf
+      local bo = vim.bo[buf]
+      local ft = bo.filetype
       local ts = vim.treesitter
-      local lang = ts.language.get_lang(vim.bo[buf].filetype)
-        or error(
-          string.format(
-            "unable to determine parser for buffer %d (filetype: %q)",
-            buf,
-            vim.bo[buf].filetype
-          )
-        )
+      local lang = ts.language.get_lang(ft)
+        or error(string.format("unable to determine parser for buffer %d (filetype: %q)", buf, ft))
 
       local nvim_ts = require("nvim-treesitter")
 
-      if not has_auxillary then
-        has_auxillary = true
-        nvim_ts.install(auxillary_parsers)
+      if not installed then
+        installed = {}
+        local parsers = nvim_ts.get_installed("parsers")
+        for i = 1, #parsers do
+          installed[parsers[i]] = true
+        end
+        nvim_ts.install(auxiliary_parsers)
       end
 
       local wo = vim.wo[opts.win][0]
-      wo.foldexpr = vim.treesitter.foldexpr
+      wo.foldexpr = ts.foldexpr
       wo.foldmethod = "expr"
 
-      vim.bo.indentexpr = nvim_ts.indentexpr
+      bo.indentexpr = nvim_ts.indentexpr
 
-      if vim.list_contains(nvim_ts.get_installed("parsers"), lang) then
+      if installed[lang] then
         ts.start(buf, lang)
-      else
-        nvim_ts.install(lang):await(function()
-          ts.start(buf, lang)
-        end)
+        return
       end
+
+      nvim_ts.install(lang):await(function(err)
+        if err then
+          return
+        end
+
+        installed[lang] = true
+
+        if not api.nvim_buf_is_valid(buf) then
+          return
+        end
+
+        ts.start(buf, lang)
+      end)
     end,
   })
 end

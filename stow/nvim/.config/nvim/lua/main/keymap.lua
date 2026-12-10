@@ -30,24 +30,17 @@ end
 
 -- LSP mappings
 autocmd("LspAttach", {
-  group = augroup("LspMap", { clear = true }),
+  group = augroup("ferry.keymap", { clear = true }),
   once = true,
 
   callback = function()
     nmap("<leader>ld", buf.definition, "Find definition of symbol at point")
-
     nmap("<leader>lr", buf.references, "List all references to symbol at point")
-
     nmap("<leader>ln", buf.rename, "Rename symbol at point")
-
     nmap("<leader>la", buf.code_action, "Perform code action at point")
-
     nmap("<leader>ls", buf.signature_help, "Show signature help for function at point")
-
     nmap("<leader>li", buf.implementation, "Go to implementation of symbol at point")
-
     nmap("<leader>lt", buf.type_definition, "Find type definition of symbol at point")
-
     nmap("<leader>le", diagnostic.open_float, "Show diagnostics for line at point")
   end,
 })
@@ -69,9 +62,12 @@ nmap("<A-]>", cmd("vertical resize -5"))
 nmap("<A-[>", cmd("vertical resize +5"))
 
 -- Multicursors
-nmap("<leader>mc", function()
-  api.nvim_buf_clear_namespace(0, api.nvim_create_namespace("nvim.multicursor"), 0, -1)
-end, "Multicursors clear")
+do
+  local multicursor_ns = api.nvim_create_namespace("nvim.multicursor")
+  nmap("<leader>mc", function()
+    api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
+  end, "Multicursors clear")
+end
 
 -- Hybrid mode
 do
