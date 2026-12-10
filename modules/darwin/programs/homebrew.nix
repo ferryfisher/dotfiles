@@ -40,6 +40,7 @@ in
       "firefox"
       "ghostty"
       "hammerspoon"
+      "rex-app"
     ];
   };
 

@@ -3,6 +3,7 @@
 {
   environment.systemPackages = with pkgs; [
     # main
+    antigravity-cli
     bat
     fastfetch
     fzf
@@ -12,7 +13,6 @@
     nix-output-monitor
     ripgrep
     starship
-    tmux
     tree-sitter
     yazi
 
@@ -24,13 +24,13 @@
     lua-language-server
     nixd
     nixfmt
-    ocamlPackages.ocamlformat
     ocamlPackages.ocaml-lsp
+    ocamlPackages.ocamlformat
     prettier
     ruff
+    rust-analyzer
     rustc
     rustfmt
-    rust-analyzer
     stylua
   ];
 }
