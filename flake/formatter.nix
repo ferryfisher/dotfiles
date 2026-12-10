@@ -8,12 +8,13 @@ treefmt.withConfig {
 
     excludes = [
       "*-lock.json"
+      "*.gitignore"
       "*.lock"
       "*.lock.json"
-      ".gitignore"
       ".gitmodules"
       ".tack/default.nix"
       "LICENSE"
+      "stow/hammerspoon/.hammerspoon/Spoons/PaperWM.spoon/*"
     ];
 
     formatter = {
@@ -34,9 +35,9 @@ treefmt.withConfig {
         command = "prettier";
         options = [ "--write" ];
         includes = [
-          "*.md"
           "*.json"
           "*.jsonc"
+          "*.md"
           "*.yaml"
           "*.yml"
         ];
@@ -45,9 +46,13 @@ treefmt.withConfig {
       shellcheck = {
         command = "shellcheck";
         includes = [
-          "*.sh"
           "*.bash"
+          "*.bashrc"
+          "*.envrc"
+          "*.envrc.*"
+          "*.sh"
         ];
+        priority = 2;
       };
 
       shfmt = {
@@ -60,11 +65,14 @@ treefmt.withConfig {
           "-bn"
         ];
         includes = [
-          "*.sh"
           "*.bash"
+          "*.bash_profile"
+          "*.bashrc"
           "*.envrc"
           "*.envrc.*"
+          "*.sh"
         ];
+        priority = 1;
       };
 
       statix = {
@@ -85,17 +93,13 @@ treefmt.withConfig {
       taplo = {
         command = "taplo";
         options = [ "format" ];
-        includes = [
-          "*.toml"
-        ];
+        includes = [ "*.toml" ];
       };
 
       typos = {
         command = "typos";
         options = [ "--write-changes" ];
-        includes = [
-          "*.md"
-        ];
+        includes = [ "*.md" ];
       };
     };
   };
