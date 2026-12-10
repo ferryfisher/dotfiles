@@ -1,4 +1,8 @@
-{ inputs }:
+{
+  importModules,
+  inputs,
+  lib,
+}:
 
 let
   inherit (inputs)
@@ -6,7 +10,6 @@ let
     nixpkgs
     self
     ;
-  inherit (nixpkgs) lib;
 
   mkSystem =
     {
@@ -22,15 +25,17 @@ let
       inputs' = builtins.mapAttrs (
         _: input:
         lib.attrsets.genAttrs (builtins.filter (cat: (input.${cat} or { }) ? ${system}) [
+          "apps"
           "checks"
           "devShells"
           "formatter"
+          "legacyPackages"
           "packages"
         ]) (cat: input.${cat}.${system})
       ) inputs;
     in
     eval {
-      modules = self.lib.importModules [
+      modules = importModules [
         (self + "/hosts/${host}")
         (self + "/modules/common")
         (self + "/modules/${moduleSet}")

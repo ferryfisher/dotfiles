@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib }:
 
 let
   inherit (builtins)
@@ -8,14 +8,17 @@ let
     isString
     readFileType
     ;
+
+  isNix = lib.strings.hasSuffix ".nix";
 in
-paths:
-filter (path: !isPath path || lib.strings.hasSuffix ".nix" (toString path)) (
-  concatMap (
-    path:
-    if isPath path || isString path then
-      if readFileType path == "directory" then lib.filesystem.listFilesRecursive path else [ path ]
-    else
-      [ path ]
-  ) paths
+concatMap (
+  entry:
+  if !(isPath entry || isString entry) then
+    [ entry ]
+  else if readFileType entry == "directory" then
+    filter (file: isNix (toString file)) (lib.filesystem.listFilesRecursive entry)
+  else if isNix (toString entry) then
+    [ entry ]
+  else
+    [ ]
 )

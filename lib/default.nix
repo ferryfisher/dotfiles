@@ -1,6 +1,9 @@
 { inputs, lib }:
 
+let
+  importModules = import ./import-modules.nix { inherit lib; };
+in
 {
-  importModules = import ./import-modules.nix { inherit inputs lib; };
-  mkSystem = import ./mk-system.nix { inherit inputs; };
+  inherit importModules;
+  mkSystem = import ./mk-system.nix { inherit importModules inputs lib; };
 }
