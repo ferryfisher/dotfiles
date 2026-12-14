@@ -4,7 +4,8 @@ System-level Nix configuration.
 
 ## Installation
 
-Run `stow` for each config in [stow](stow/) or `stow *` for every config.
+Run `stow <pkg>` inside [stow](stow/) for each config, or `cd stow && stow *`
+for every config.
 
 ## Formatting
 
