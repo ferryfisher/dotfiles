@@ -27,6 +27,7 @@ runCommandLocal "fmt-check"
     chmod -R u+w "$worktree"
     cd "$worktree"
 
+    rm -rf .git
     git init -q
     git config user.name Nix
     git config user.email nix@localhost
