@@ -1,3 +1,0 @@
-[submodule "PaperWM.spoon"]
-	path = stow/hammerspoon/.hammerspoon/Spoons/PaperWM.spoon
-	url = git@github.com:mogenson/PaperWM.spoon.git

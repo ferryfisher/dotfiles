@@ -1,3 +1,5 @@
+package.path = "/run/current-system/sw/share/hammerspoon/Spoons/?.spoon/init.lua;" .. package.path
+
 local PaperWM = assert(hs.loadSpoon("PaperWM"), "PaperWM.spoon could not be loaded.")
 local alert = hs.alert
 alert.defaultStyle = {
@@ -13,7 +15,6 @@ alert.defaultStyle = {
   fadeOutDuration = 0,
   padding = nil,
 }
-local filter = hs.window.filter
 local modal = hs.hotkey.modal.new({ "alt" }, "space")
 
 local actions = PaperWM.actions.actions()
@@ -60,7 +61,10 @@ function modal:entered()
 end
 
 function modal:exited()
-  alert.closeSpecific(uuid)
+  if uuid then
+    alert.closeSpecific(uuid)
+    uuid = nil
+  end
 end
 
 modal:bind(none, "escape", function()
@@ -86,8 +90,7 @@ for i = 1, 9 do
   bind(ctrl_shift, key, actions["move_window_" .. key])
 end
 
-filter.copy(PaperWM.window_filter):subscribe(filter.windowCreated, actions.full_width)
-
+PaperWM.default_width = 1
 PaperWM.external_bar = { top = 32 }
 PaperWM.window_gap = 5
 
