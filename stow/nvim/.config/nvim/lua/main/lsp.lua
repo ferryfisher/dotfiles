@@ -36,17 +36,16 @@ autocmd("LspAttach", {
   callback = function(args)
     local client = lsp.get_client_by_id(args.data.client_id)
 
-    if not client or not client:supports_method("textDocument/completion") then
+    if not client or not client:supports_method("textDocument/completion", args.buf) then
       return
     end
 
     local provider = client.server_capabilities.completionProvider
 
-    if not provider then
-      return
+    if provider then
+      patch_triggers(client.id, provider)
     end
 
-    patch_triggers(client.id, provider)
     lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
   end,
 })

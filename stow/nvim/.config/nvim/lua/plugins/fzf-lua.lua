@@ -3,9 +3,14 @@ return {
   cmd = { "FzfLua" },
 
   init = function()
-    vim.ui.select = function(...)
+    local ui = vim.ui
+    local orig = ui.select
+
+    ---@diagnostic disable-next-line: duplicate-set-field
+    ui.select = function(...)
+      ui.select = orig
       require("fzf-lua").register_ui_select()
-      return vim.ui.select(...)
+      return ui.select(...)
     end
   end,
 
@@ -88,7 +93,11 @@ return {
     winopts = {
       backdrop = 100,
       height = 0.4,
-      preview = { vertical = "right:50%", default = "builtin" },
+      preview = {
+        default = "builtin",
+        horizontal = "right:50%",
+        layout = "horizontal",
+      },
     },
     lsp = { symbols = { symbol_style = 3 } },
   },

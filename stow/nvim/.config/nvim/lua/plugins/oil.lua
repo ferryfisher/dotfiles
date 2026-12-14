@@ -21,17 +21,19 @@ return {
 
   init = function()
     local api = vim.api
-    local isdirectory = vim.fn.isdirectory
+    local fn = vim.fn
+    local chdir = fn.chdir
+    local isdirectory = fn.isdirectory
     local group = api.nvim_create_augroup("plugins.oil", { clear = true })
 
     api.nvim_create_autocmd("BufEnter", {
       group = group,
       pattern = "oil://*",
       callback = function()
-        require("oil.actions").cd.callback({
-          scope = "win",
-          silent = true,
-        })
+        local dir = require("oil").get_current_dir()
+        if dir and isdirectory(dir) == 1 then
+          chdir(dir, "window")
+        end
       end,
     })
 
@@ -44,11 +46,16 @@ return {
 
     if not vim.o.diff then
       local bufs = api.nvim_list_bufs()
+      local dirs = {}
       for i = 1, #bufs do
         if isdirectory(api.nvim_buf_get_name(bufs[i])) == 1 then
-          load_oil(bufs)
-          return
+          dirs[#dirs + 1] = bufs[i]
         end
+      end
+
+      if #dirs > 0 then
+        load_oil(dirs)
+        return
       end
     end
 
@@ -116,8 +123,6 @@ return {
       ["<M-s>"] = { "actions.select", opts = { horizontal = true } },
       ["<M-v>"] = { "actions.select", opts = { vertical = true } },
       ["<C-h>"] = false,
-      ["<C-j>"] = false,
-      ["<C-k>"] = false,
       ["<C-l>"] = false,
       ["<C-s>"] = false,
     },

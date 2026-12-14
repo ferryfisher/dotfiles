@@ -419,10 +419,17 @@ do
     group = group,
     callback = function(args)
       local data = args.data
-      local params = data and data.params
-      local value = params and params.value
-      local kind = type(value) == "table" and value.kind or nil
+      if not data or not data.params then
+        return
+      end
 
+      local params = data.params
+      local value = params.value
+      if type(value) ~= "table" then
+        return
+      end
+
+      local kind = value.kind
       if kind ~= "begin" and kind ~= "report" and kind ~= "end" then
         return
       end

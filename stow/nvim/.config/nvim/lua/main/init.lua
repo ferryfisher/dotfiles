@@ -151,7 +151,7 @@ do
     group = group,
     pattern = { "*:[vV\x16]*", "[vV\x16]*:*" },
     callback = function()
-      wo.relativenumber = is_visual_mode(mode().mode)
+      wo.relativenumber = wo.number and is_visual_mode(mode().mode)
     end,
   })
 
@@ -159,7 +159,7 @@ do
     desc = "Sync visual-mode numbering",
     group = group,
     callback = function(args)
-      wo.relativenumber = args.event == "WinEnter" and is_visual_mode(mode().mode)
+      wo.relativenumber = args.event == "WinEnter" and wo.number and is_visual_mode(mode().mode)
     end,
   })
 end

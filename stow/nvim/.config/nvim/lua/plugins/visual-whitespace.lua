@@ -3,8 +3,10 @@ return {
   event = "ModeChanged *:[vV\x16]*",
 
   opts = {
-    nbsp = "+",
-    space = "·",
-    tab = "»",
+    list_chars = {
+      nbsp = "+",
+      space = "·",
+      tab = "»",
+    },
   },
 }
