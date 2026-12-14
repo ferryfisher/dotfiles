@@ -5,16 +5,16 @@ nixpkgs = "nixpkgs"
 type = "fetch"
 
 [inputs.brew.homebrew]
-frozen = "b8443ca5951c6e793802490f83ebfab3c45aa338"
+frozen = "013bf00d550d9645bbbb3bc62071157d5069ec9f"
 tag = "{version}"
 url = "github:Homebrew/brew"
 
 [inputs.brew.homebrew-cask]
-frozen = "e1bc46fb433a577bd14b3ac8b9602f8a078633af"
+frozen = "a487129426e945a1e6bd055409605a98765ba8d3"
 url = "github:Homebrew/homebrew-cask"
 
 [inputs.brew.homebrew-core]
-frozen = "e2b5ab27ef45056784cfb28fd3409f29918ad082"
+frozen = "2bafa89b70dc22f3c7a99bf34cd5e4ebbc3f2b1e"
 url = "github:Homebrew/homebrew-core"
 
 [inputs.darwin]
@@ -30,6 +30,10 @@ url = "github:zhaofengli/nix-homebrew"
 
 [inputs.nixpkgs]
 url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
+
+[inputs.paperwm-spoon]
+type = "fetch"
+url = "github:mogenson/PaperWM.spoon"
 
 [inputs.tack]
 url = "github:manic-systems/tack"

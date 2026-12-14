@@ -7,42 +7,43 @@
     "neovim": "github:neovim/neovim/nightly",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst",
+    "paperwm-spoon": "github:mogenson/PaperWM.spoon",
     "tack": "github:manic-systems/tack"
   },
   "darwin": {
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "6aeca6d08f214472307be8f701f398307e2d0567",
-    "narHash": "sha256-XcOK2DSuA0mAGNEpVyW9cffzc0SqEN7YtWn+FU0zV3A=",
-    "lastModified": 1796864769,
+    "rev": "0f13334274c6c670d300fbe7d1fef7d806e43465",
+    "narHash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4=",
+    "lastModified": 1797128794,
     "public": true
   },
   "homebrew": {
     "type": "github",
     "owner": "Homebrew",
     "repo": "brew",
-    "rev": "b8443ca5951c6e793802490f83ebfab3c45aa338",
-    "narHash": "sha256-/LbBJzW/AHA5b12oEXrWjcI4poKsE+eaKmRjRtcSHFY=",
-    "lastModified": 1796238106,
+    "rev": "013bf00d550d9645bbbb3bc62071157d5069ec9f",
+    "narHash": "sha256-dMN1TA+ewnIgZIpGCvJv6VKfwwsJTmnCw5gsOpn8XTM=",
+    "lastModified": 1796991321,
     "archive": {
-      "hash": "sha256-srCbNZ3B4TNUAJWHRp8kjO2eXYiX5ZxZpqU0iaeYBa4=",
-      "outHash": "sha256-7JIRoyWmq//ajB5sDxxZe8jIJfApb6p+W3D++btjrLQ="
+      "hash": "sha256-5Q+J0Gz9v1YgKbDpDEkGESe6268zGJeRHASRPXqimVU=",
+      "outHash": "sha256-Nv3AEplAih+/HW+UGgfe1V+ikjwdlieVnWkgn6Z9ph4="
     },
     "public": true,
-    "tag": "7.0.19",
-    "version": "7.0.19"
+    "tag": "7.0.21",
+    "version": "7.0.21"
   },
   "homebrew-cask": {
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-cask",
-    "rev": "e1bc46fb433a577bd14b3ac8b9602f8a078633af",
-    "narHash": "sha256-1B4FUoobp0j0TEmug8KIuJqczCc42c3ErMiDDmAofeo=",
-    "lastModified": 1796595330,
+    "rev": "a487129426e945a1e6bd055409605a98765ba8d3",
+    "narHash": "sha256-qMWh7Kx0jJSYYNrAK6Qf01tf5YjtKIWwGc7HA4p2qpk=",
+    "lastModified": 1797037199,
     "archive": {
-      "hash": "sha256-+ApsgbPezQA8/svKb9JYKx/1QN8uCFYg/q57KsHAh/4=",
-      "outHash": "sha256-PFHr+XB8BmdW49Sjl1DV1vU7N8rDsHCPSebWADMEFQw="
+      "hash": "sha256-L6qhfKURUsya2q+hS10o7taif4dALfVnOT+33Dpvkfg=",
+      "outHash": "sha256-cf1T3RzEqnlD2jLXoCPOIk/+EM78aLXjtcWw+hu5iDw="
     },
     "public": true
   },
@@ -50,12 +51,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-core",
-    "rev": "e2b5ab27ef45056784cfb28fd3409f29918ad082",
-    "narHash": "sha256-95vAVqWTHYn1OkNRJaPyNlwWgQvHEbf8fEqu0o3C9Uk=",
-    "lastModified": 1796597461,
+    "rev": "2bafa89b70dc22f3c7a99bf34cd5e4ebbc3f2b1e",
+    "narHash": "sha256-Gnobt3x8PU9BNv8L0CwwKTV6gyrY4zNOAc1hfLX2xrE=",
+    "lastModified": 1797040441,
     "archive": {
-      "hash": "sha256-EAfCKfpX+9JRBnHylZXM+qD1ioR5M1I57WGJCcZNous=",
-      "outHash": "sha256-LKLNmjww59eqJKjDSncHXrVwdwcclxe8xU+AueuAnhs="
+      "hash": "sha256-gGyVN5PdqSVFiAhSagGKScWwincqkJ1eu1VL9Q/SsMY=",
+      "outHash": "sha256-/l9lCodFyH0EvvvPuuUM2sMsEVPsfOCckvdef5BaQmA="
     },
     "public": true
   },
@@ -63,12 +64,12 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "a130e44f5a7eaf4b7c2ede8b71a0173b1f8f7d94",
-    "narHash": "sha256-q7AycuCMv+XoYgCrt3GKl9Um1580jm/gF1aWwNITeGw=",
-    "lastModified": 1796867043,
+    "rev": "add9e7ef4caf3f5931ea46836d2bf3a4468c913f",
+    "narHash": "sha256-NrCM2aLiPD2IF6nx3ULSHwJ3NZmvLSc1sfXLcb78vWg=",
+    "lastModified": 1797122675,
     "archive": {
-      "hash": "sha256-iRXo5WnR6mR6Kf8pCury8cBIul8/bA7hlZYMBQ/zdYs=",
-      "outHash": "sha256-vu03K4lGTdMFohlEuP/wnD7Id5rI/tNkjr49KoEIf5U="
+      "hash": "sha256-FB5jsz0ayu//RuEfAKA0JqXCXGAAESCXSlK4Ql8f0lU=",
+      "outHash": "sha256-xf/+apqgX6xrKhQRDa7bzxQWo69jHINMUZ/W56H3KEA="
     },
     "public": true
   },
@@ -83,10 +84,23 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1138872.9215894a320d/nixexprs.tar.zst?lastModified=1796739320&rev=9215894a320ddc5c43b6bae70a5aee66b7fe061a",
-    "rev": "9215894a320ddc5c43b6bae70a5aee66b7fe061a",
-    "narHash": "sha256-/x8d4PRON8Hla+QqnVZEWD9ltn1/F8QF506et/fsdSc=",
-    "lastModified": 1796739320
+    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1140914.5845f98838c9/nixexprs.tar.zst?lastModified=1797024251&rev=5845f98838c97f955775009bea141c8e442b692c",
+    "rev": "5845f98838c97f955775009bea141c8e442b692c",
+    "narHash": "sha256-xAEEzGwcA8fmOi+Ru9FYV3NxOk5dY4TaR9F99weRPB4=",
+    "lastModified": 1797024251
+  },
+  "paperwm-spoon": {
+    "type": "github",
+    "owner": "mogenson",
+    "repo": "PaperWM.spoon",
+    "rev": "630411e7f1401fa124cc5fe7cad3ee562e328624",
+    "narHash": "sha256-lhv67mAG1n0uppCMvjXOqNWRyyJhb4dHMi8gDUK6AFM=",
+    "lastModified": 1793367732,
+    "archive": {
+      "hash": "sha256-Ex84su3F1R1ZVc/THo35VWboUZ/rYGdd5+e2Hl0ez7Y=",
+      "outHash": "sha256-N31mFxKB/4DJ6Vp8k5EekehKafE3j1cu3lFxTKkaBDQ="
+    },
+    "public": true
   },
   "tack": {
     "type": "github",
