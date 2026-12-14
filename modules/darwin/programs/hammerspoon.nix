@@ -5,12 +5,9 @@
     pathsToLink = [ "/share/hammerspoon" ];
 
     systemPackages = [
-      (pkgs.linkFarm "paperwm-spoon" [
-        {
-          name = "share/hammerspoon/Spoons/PaperWM.spoon";
-          path = inputs.paperwm-spoon;
-        }
-      ])
+      (pkgs.linkFarm "paperwm-spoon" {
+        "share/hammerspoon/Spoons/PaperWM.spoon" = inputs.paperwm-spoon;
+      })
     ];
   };
 }
