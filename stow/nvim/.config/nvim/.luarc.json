@@ -1,0 +1,6 @@
+{
+  "runtime.version": "LuaJIT",
+  "workspace.checkThirdParty": false,
+  "workspace.ignoreDir": ["/lsp"],
+  "workspace.library": ["${env:VIMRUNTIME}"]
+}
