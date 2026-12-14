@@ -1,12 +1,10 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 let
   inherit (config.me) mainUser;
 in
 {
-  environment.shells = [ pkgs.bashInteractive ];
-
-  programs.bash.completion.enable = true;
+  system.primaryUser = mainUser;
 
   users.users.${mainUser} = {
     home = "/Users/${mainUser}";
