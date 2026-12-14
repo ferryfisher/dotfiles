@@ -1,3 +1,5 @@
+{ config, ... }:
+
 {
   programs.direnv = {
     enable = true;
@@ -7,7 +9,7 @@
     settings.global.strict_env = true;
 
     direnvrcExtra = ''
-      : "''${XDG_CACHE_HOME:="$HOME/.cache"}"
+      : "''${XDG_CACHE_HOME:="${config.xdg.cacheHome}"}"
       declare -A direnv_layout_dirs
 
       direnv_layout_dir() {

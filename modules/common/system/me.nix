@@ -2,12 +2,12 @@
 
 let
   inherit (lib.options) mkOption;
-  inherit (lib.types) str;
+  inherit (lib.types) nonEmptyStr;
 in
 {
   options.me.mainUser = mkOption {
     default = "ferry";
     description = "Main user's username";
-    type = str;
+    type = nonEmptyStr;
   };
 }

@@ -2,35 +2,21 @@
 
 {
   environment.systemPackages = with pkgs; [
-    # main
     antigravity-cli
     bat
+    cargo
     fastfetch
+    fd
     fzf
     git
-    gnupg
+    go
     htop
+    jq
     nix-output-monitor
     ripgrep
-    starship
-    tree-sitter
-    yazi
-
-    # language/editor tooling
-    asm-lsp
-    cargo
-    clang-tools
-    go
-    lua-language-server
-    nixd
-    nixfmt
-    ocamlPackages.ocaml-lsp
-    ocamlPackages.ocamlformat
-    prettier
-    ruff
-    rust-analyzer
     rustc
     rustfmt
-    stylua
+    starship
+    yazi
   ];
 }

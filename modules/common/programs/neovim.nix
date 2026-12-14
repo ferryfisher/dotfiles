@@ -7,6 +7,7 @@ in
   environment = {
     systemPackages = [
       (pkgs.neovim-unwrapped.overrideAttrs (oldAttrs: {
+        buildInputs = (oldAttrs.buildInputs or [ ]) ++ [ pkgs.libghostty-vt ];
         doCheck = false;
         src = inputs.neovim;
         version = rev;
@@ -18,7 +19,23 @@ in
           '@NVIM_VERSION_PRERELEASE@' '-nightly+${rev}'
         '';
       }))
-    ];
+    ]
+    ++ (with pkgs; [
+      asm-lsp
+      clang-tools
+      lua-language-server
+      nixd
+      nixfmt
+      ocamlPackages.ocaml-lsp
+      ocamlPackages.ocamlformat
+      prettier
+      ruff
+      rust-analyzer
+      shfmt
+      stylua
+      taplo
+      tree-sitter
+    ]);
 
     variables = {
       EDITOR = "nvim";
