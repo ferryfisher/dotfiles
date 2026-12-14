@@ -32,9 +32,12 @@
     conflictStyle = zdiff3
 [pull]
     ff = only
+[push]
+    autoSetupRemote = true
 [rebase]
     autoSquash = true
     autoStash = true
+    updateRefs = true
 [rerere]
     autoUpdate = true
     enabled = true
@@ -42,6 +45,9 @@
     submoduleSummary = true
 [tag]
     gpgSign = true
+    sort = -version:refname
+[transfer]
+    fsckObjects = true
 [url "git@codeberg.org:"]
     pushInsteadOf = https://codeberg.org/
 [url "git@github.com:"]
@@ -52,3 +58,4 @@
     email = 217118383+ferryfisher@users.noreply.github.com
     name = Ferry
     signingKey = 99E289A14A9C264C
+    useConfigOnly = true
