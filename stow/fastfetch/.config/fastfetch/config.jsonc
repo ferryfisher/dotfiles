@@ -24,7 +24,6 @@
     "loadavg",
     "memory",
     "processes",
-    "packages",
     "shell",
     "terminal",
     "uptime",
