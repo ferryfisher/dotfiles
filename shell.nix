@@ -1,9 +1,13 @@
-{ mkShellNoCC, pkgs }:
+{
+  git,
+  mkShellNoCC,
+  stow,
+}:
 
 mkShellNoCC {
   name = "dotfiles";
 
-  packages = with pkgs; [
+  packages = [
     git
     stow
   ];
