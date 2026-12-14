@@ -5,17 +5,17 @@ local group = api.nvim_create_augroup("ferry", {})
 do
   local filetypes = {
     "asm",
+    "bash",
     "c",
     "cpp",
     "diff",
-    "gitconfig",
     "gitattributes",
     "gitcommit",
+    "gitconfig",
     "gitignore",
     "go",
     "json",
     "jsonc",
-    "latex",
     "llvm",
     "lua",
     "markdown",
@@ -27,8 +27,9 @@ do
     "query",
     "rust",
     "sh",
-    "sshconfig",
     "sql",
+    "sshconfig",
+    "tex",
     "toml",
     "typst",
     "vim",
@@ -38,7 +39,9 @@ do
   }
 
   local auxiliary_parsers = { "comment", "luadoc" }
+  local win_findbuf = vim.fn.win_findbuf
   local installed
+  local installing = {}
 
   autocmd("FileType", {
     desc = "Treesitter",
@@ -48,11 +51,10 @@ do
       local buf = opts.buf
       local bo = vim.bo[buf]
       local ft = bo.filetype
+      local nvim_ts = require("nvim-treesitter")
       local ts = vim.treesitter
       local lang = ts.language.get_lang(ft)
         or error(string.format("unable to determine parser for buffer %d (filetype: %q)", buf, ft))
-
-      local nvim_ts = require("nvim-treesitter")
 
       if not installed then
         installed = {}
@@ -60,12 +62,41 @@ do
         for i = 1, #parsers do
           installed[parsers[i]] = true
         end
-        nvim_ts.install(auxiliary_parsers)
+
+        local missing = {}
+        for i = 1, #auxiliary_parsers do
+          local parser = auxiliary_parsers[i]
+          if not installed[parser] then
+            missing[#missing + 1] = parser
+          end
+        end
+
+        if #missing > 0 then
+          nvim_ts.install(missing):await(function(err, ok)
+            if err or not ok then
+              return
+            end
+
+            vim.schedule(function()
+              for i = 1, #missing do
+                local parser = missing[i]
+                if ts.language.add(parser) then
+                  installed[parser] = true
+                end
+              end
+            end)
+          end)
+        end
       end
 
-      local wo = vim.wo[opts.win][0]
-      wo.foldexpr = ts.foldexpr
-      wo.foldmethod = "expr"
+      local wins = win_findbuf(buf)
+      for i = 1, #wins do
+        local wo = vim.wo[wins[i]][0]
+        if not wo.diff then
+          wo.foldexpr = ts.foldexpr
+          wo.foldmethod = "expr"
+        end
+      end
 
       bo.indentexpr = nvim_ts.indentexpr
 
@@ -74,18 +105,33 @@ do
         return
       end
 
-      nvim_ts.install(lang):await(function(err)
-        if err then
-          return
-        end
+      local waiters = installing[lang]
+      if waiters then
+        waiters[buf] = ft
+        return
+      end
 
-        installed[lang] = true
+      waiters = { [buf] = ft }
+      installing[lang] = waiters
 
-        if not api.nvim_buf_is_valid(buf) then
-          return
-        end
+      nvim_ts.install(lang):await(function(err, ok)
+        vim.schedule(function()
+          installing[lang] = nil
 
-        ts.start(buf, lang)
+          if err or not ok or not ts.language.add(lang) then
+            return
+          end
+
+          installed[lang] = true
+
+          for waiter_buf, expected_ft in next, waiters do
+            if
+              api.nvim_buf_is_loaded(waiter_buf) and vim.bo[waiter_buf].filetype == expected_ft
+            then
+              ts.start(waiter_buf, lang)
+            end
+          end
+        end)
       end)
     end,
   })
@@ -112,8 +158,8 @@ do
   autocmd({ "WinEnter", "WinLeave" }, {
     desc = "Sync visual-mode numbering",
     group = group,
-    callback = function()
-      wo.relativenumber = is_visual_mode(mode().mode)
+    callback = function(args)
+      wo.relativenumber = args.event == "WinEnter" and is_visual_mode(mode().mode)
     end,
   })
 end
@@ -144,7 +190,11 @@ autocmd("UIEnter", {
       require("main.keymap")
       require("main.statusline")
       require("main.lsp")
-      require("vim._core.ui2").enable({})
+      require("vim._core.ui2").enable({
+        msg = {
+          targets = { default = "cmd", progress = "msg" },
+        },
+      })
 
       local packadd = vim.cmd.packadd
       packadd("nohlsearch")

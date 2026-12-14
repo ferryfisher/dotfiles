@@ -16,17 +16,54 @@ local type_hlgroup = {
 
 return {
   "stevearc/oil.nvim",
+  cmd = "Oil",
+  event = "BufReadCmd oil://*",
 
   init = function()
     local api = vim.api
+    local isdirectory = vim.fn.isdirectory
+    local group = api.nvim_create_augroup("plugins.oil", { clear = true })
+
     api.nvim_create_autocmd("BufEnter", {
-      group = api.nvim_create_augroup("plugins.oil", { clear = true }),
+      group = group,
       pattern = "oil://*",
       callback = function()
         require("oil.actions").cd.callback({
           scope = "win",
           silent = true,
         })
+      end,
+    })
+
+    local function load_oil(bufs)
+      require("oil")
+      for i = 1, #bufs do
+        api.nvim_exec_autocmds("BufAdd", { group = "Oil", buffer = bufs[i] })
+      end
+    end
+
+    if not vim.o.diff then
+      local bufs = api.nvim_list_bufs()
+      for i = 1, #bufs do
+        if isdirectory(api.nvim_buf_get_name(bufs[i])) == 1 then
+          load_oil(bufs)
+          return
+        end
+      end
+    end
+
+    api.nvim_create_autocmd("BufAdd", {
+      group = group,
+      nested = true,
+      callback = function(args)
+        if package.loaded.oil then
+          return true
+        end
+
+        if isdirectory(args.file) == 1 then
+          load_oil({ args.buf })
+          return true
+        end
       end,
     })
   end,

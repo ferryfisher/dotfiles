@@ -26,8 +26,8 @@ return {
         ColorColumn = { link = "CursorLine" },
         CursorLine = { bg = ui.bg_p1 },
         CursorLineNr = {
+          bg = ui.bg_p1,
           bold = false,
-          link = "CursorLine",
           fg = ui.fg,
         },
         DiagnosticVirtualTextHint = makeDiagnosticColor(diag.hint),

@@ -8,17 +8,15 @@ o.splitbelow = true
 vim.schedule(function()
   o.clipboard = "unnamed,unnamedplus"
 end)
-o.fileformats = "unix,dos"
 o.omnifunc = "syntaxcomplete#Complete"
 o.virtualedit = "block"
-o.autoread = true
 o.modeline = false
 o.swapfile = false
 o.undofile = true
 o.writebackup = false
 
 -- Frequency
-o.updatetime = 1000
+o.updatetime = 250
 o.timeoutlen = 250
 o.ttimeoutlen = 5
 
@@ -34,7 +32,8 @@ o.completeopt = "menu,menuone,noinsert,nosort,fuzzy,popup"
 o.wildmode = "noselect:full"
 o.wildoptions = "fuzzy,pum,tagfile"
 
-o.shortmess = "acCoOstTF"
+o.shortmess = "acCoOstTFu"
+o.pumborder = "bold"
 o.pumheight = 15
 o.pummaxwidth = 30
 o.scrolloff = 3
@@ -63,7 +62,6 @@ o.foldlevelstart = 255
 o.list = true
 
 -- Search
-o.hlsearch = true
 o.smartcase = true
 o.ignorecase = true
 o.wildignorecase = true

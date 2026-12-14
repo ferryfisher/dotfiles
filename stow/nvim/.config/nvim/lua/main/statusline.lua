@@ -8,13 +8,8 @@ local schedule = vim.schedule
 local next = next
 local pcall = pcall
 
-local basename
-local dirname
-do
-  local fs = vim.fs
-  basename = fs.basename
-  dirname = fs.dirname
-end
+local basename = vim.fs.basename
+local dirname = vim.fs.dirname
 
 local statusline = "%{%get(b:, 'ferry_statusline', '')%}"
 local buffers = {}
@@ -38,24 +33,24 @@ local function request_redraw(bufnr)
   schedule(function()
     redraw_pending[bufnr] = nil
 
-    if api.nvim_buf_is_valid(bufnr) then
+    if api.nvim_buf_is_loaded(bufnr) then
       redraw({ buf = bufnr, statusline = true })
     end
   end)
 end
 
 local function refresh(buffer)
+  local meta = buffer.filetype ~= ""
+      and (buffer.diagnostics ~= "" and buffer.filetype .. " " .. buffer.diagnostics or buffer.filetype)
+    or buffer.diagnostics
+
   local value = buffer.file
-    .. " "
-    .. buffer.progress
-    .. " "
-    .. buffer.git
+    .. (buffer.progress ~= "" and " " .. buffer.progress or "")
+    .. (buffer.git ~= "" and " " .. buffer.git or "")
     .. "%="
     .. buffer.lsp
-    .. " ("
-    .. "%{toupper(strpart(&ft, 0, 1)) . strpart(&ft, 1)}"
-    .. (buffer.diagnostics ~= "" and " " .. buffer.diagnostics or "")
-    .. ") %P (L%-3l, C%-2c)"
+    .. (meta ~= "" and " (" .. meta .. ")" or "")
+    .. " %P (L%-3l, C%-2c)"
 
   if value == buffer.statusline then
     return
@@ -140,173 +135,50 @@ do
   end
 end
 
-local update_git
-local stop_git
+local update_filetype
 do
   local bo = vim.bo
-  local schedule_wrap = vim.schedule_wrap
-  local system = vim.system
-  local trim = vim.trim
 
+  update_filetype = function(buffer)
+    local ft = bo[buffer.bufnr].filetype
+    buffer.filetype = ft ~= "" and escape(ft:sub(1, 1):upper() .. ft:sub(2)) or ""
+  end
+end
+
+local update_git
+do
   local function render(head, added, changed, removed)
-    if head == "" and added == 0 and changed == 0 and removed == 0 then
-      return ""
+    local out = head ~= "" and "Git:" .. escape(head) or ""
+
+    if added > 0 then
+      out = (out ~= "" and out .. " " or "") .. highlight("diffAdded", "+" .. added)
     end
 
-    return (head ~= "" and "Git:" .. escape(head) or "")
-      .. (added > 0 and " " .. highlight("diffAdded", "+" .. added) or "")
-      .. (changed > 0 and " " .. highlight("diffChanged", "~" .. changed) or "")
-      .. (removed > 0 and " " .. highlight("diffRemoved", "-" .. removed) or "")
-  end
-
-  local function diffstat(stdout)
-    local added, changed, removed = 0, 0, 0
-    local from = 1
-
-    while true do
-      local _, finish, old, new = stdout:find("\n@@ %-%d+,?(%d*) %+%d+,?(%d*) @@", from)
-
-      if not finish then
-        return added, changed, removed
-      end
-
-      old = old ~= "" and old * 1 or 1
-      new = new ~= "" and new * 1 or 1
-
-      local common = old < new and old or new
-
-      changed = changed + common
-      added = added + new - common
-      removed = removed + old - common
-
-      from = finish + 1
-    end
-  end
-
-  stop_git = function(buffer)
-    local process = buffer.git_process
-
-    if not process then
-      return
+    if changed > 0 then
+      out = (out ~= "" and out .. " " or "") .. highlight("diffChanged", "~" .. changed)
     end
 
-    buffer.git_process = nil
-    process:kill("sigterm")
-  end
-
-  local function start_diff(buffer, head, name)
-    local process
-
-    process = system(
-      {
-        "git",
-        "-C",
-        dirname(name),
-        "diff",
-        "-U0",
-        "--no-color",
-        "--no-ext-diff",
-        "--",
-        name,
-      },
-      {
-        text = true,
-        stderr = false,
-      },
-      schedule_wrap(function(result)
-        if buffer.git_process ~= process then
-          return
-        end
-
-        buffer.git_process = nil
-
-        local added, changed, removed = 0, 0, 0
-        if result.code == 0 then
-          added, changed, removed = diffstat(result.stdout or "")
-        end
-
-        buffer.git = render(head, added, changed, removed)
-        refresh(buffer)
-      end)
-    )
-
-    buffer.git_process = process
-  end
-
-  local function start_head(buffer, name)
-    local process
-    process = system(
-      {
-        "git",
-        "-C",
-        dirname(name),
-        "rev-parse",
-        "--abbrev-ref",
-        "HEAD",
-      },
-      {
-        text = true,
-        stderr = false,
-      },
-      schedule_wrap(function(result)
-        if buffer.git_process ~= process then
-          return
-        end
-
-        if result.code ~= 0 then
-          buffer.git_process = nil
-          buffer.git = ""
-          refresh(buffer)
-          return
-        end
-
-        start_diff(buffer, trim(result.stdout or ""), name)
-      end)
-    )
-
-    buffer.git_process = process
-  end
-
-  local function gitsigns(bufnr)
-    local ok, value = pcall(get_buf_var, bufnr, "gitsigns_status_dict")
-
-    if not ok or type(value) ~= "table" then
-      return
+    if removed > 0 then
+      out = (out ~= "" and out .. " " or "") .. highlight("diffRemoved", "-" .. removed)
     end
 
-    return type(value.head) == "string" and value.head or "",
-      type(value.added) == "number" and value.added or 0,
-      type(value.changed) == "number" and value.changed or 0,
-      type(value.removed) == "number" and value.removed or 0
+    return out
   end
 
   update_git = function(buffer)
-    local bufnr = buffer.bufnr
+    local ok, status = pcall(get_buf_var, buffer.bufnr, "gitsigns_status_dict")
 
-    if bo[bufnr].buftype ~= "" then
-      stop_git(buffer)
+    if not ok or type(status) ~= "table" then
       buffer.git = ""
       return
     end
 
-    local head, added, changed, removed = gitsigns(bufnr)
-
-    if head ~= nil then
-      stop_git(buffer)
-      buffer.git = render(head, added, changed, removed)
-      return
-    end
-
-    stop_git(buffer)
-
-    local name = api.nvim_buf_get_name(bufnr)
-
-    if name == "" then
-      buffer.git = ""
-      return
-    end
-
-    start_head(buffer, name)
+    buffer.git = render(
+      type(status.head) == "string" and status.head or "",
+      type(status.added) == "number" and status.added or 0,
+      type(status.changed) == "number" and status.changed or 0,
+      type(status.removed) == "number" and status.removed or 0
+    )
   end
 end
 
@@ -330,7 +202,7 @@ do
       return ""
     end
 
-    return "[" .. concat(names, ",", 1, count) .. "]"
+    return "[" .. escape(concat(names, ",", 1, count)) .. "]"
   end
 
   update_lsp = function(buffer, detached)
@@ -338,97 +210,164 @@ do
   end
 end
 
+local clear_lsp_progress
+local has_lsp_progress
+local track_lsp_progress
 local update_lsp_progress
 do
   local spinner = { "|", "/", "-", "\\" }
+  local active = {}
 
-  local function render(index, args)
-    local params = args.data and args.data.params
-    local value = params and params.value
-
-    if value and value.kind ~= "end" then
-      index = index % #spinner + 1
-      return spinner[index], index
-    end
-
-    return "", index
+  clear_lsp_progress = function(client_id)
+    active[client_id] = nil
   end
 
-  update_lsp_progress = function(buffer, args)
-    buffer.progress, buffer.spinner = render(buffer.spinner, args)
+  has_lsp_progress = function(bufnr, detached)
+    local clients = lsp.get_clients({ bufnr = bufnr })
+
+    for i = 1, #clients do
+      local id = clients[i].id
+      if id ~= detached then
+        local tokens = active[id]
+        if tokens and next(tokens) ~= nil then
+          return true
+        end
+      end
+    end
+
+    return false
+  end
+
+  track_lsp_progress = function(client_id, token, kind)
+    if token == nil then
+      return kind ~= "end"
+    end
+
+    local tokens = active[client_id]
+
+    if kind == "end" then
+      if tokens then
+        tokens[token] = nil
+        if next(tokens) == nil then
+          active[client_id] = nil
+        end
+      end
+      return false
+    end
+
+    if not tokens then
+      tokens = {}
+      active[client_id] = tokens
+    end
+    tokens[token] = true
+    return true
+  end
+
+  update_lsp_progress = function(buffer, running)
+    if running or has_lsp_progress(buffer.bufnr) then
+      local index = buffer.spinner % #spinner + 1
+      buffer.spinner = index
+      buffer.progress = spinner[index]
+    else
+      buffer.spinner = 0
+      buffer.progress = ""
+    end
   end
 end
 
 do
   local group = api.nvim_create_augroup("ferry.statusline", { clear = true })
   local autocmd = api.nvim_create_autocmd
+  local get_option = api.nvim_get_option_value
   local set_option = api.nvim_set_option_value
   local win_type = vim.fn.win_gettype
-
-  local function install(win, buffer)
-    if not buffer or win_type(win) ~= "" or api.nvim_win_get_buf(win) ~= buffer.bufnr then
-      return
-    end
-
-    set_option("statusline", statusline, { win = win })
-  end
-
-  local function update_all(buffer)
-    update_file(buffer)
-    update_lsp(buffer)
-    update_diagnostics(buffer)
-    update_git(buffer)
-    refresh(buffer)
-  end
 
   local function initialize(bufnr)
     local buffer = {
       bufnr = bufnr,
       file = "",
+      filetype = "",
       progress = "",
       git = "",
       lsp = "",
       diagnostics = "",
       statusline = "",
       spinner = 0,
-      git_process = nil,
     }
 
     buffers[bufnr] = buffer
 
-    update_all(buffer)
+    update_file(buffer)
+    update_filetype(buffer)
+    update_lsp(buffer)
+    if buffer.lsp ~= "" and has_lsp_progress(bufnr) then
+      update_lsp_progress(buffer, true)
+    end
+    update_diagnostics(buffer)
+    update_git(buffer)
+    refresh(buffer)
+
     return buffer
+  end
+
+  local function install(win, bufnr)
+    if win_type(win) ~= "" or api.nvim_win_get_buf(win) ~= bufnr then
+      return
+    end
+
+    if not buffers[bufnr] then
+      initialize(bufnr)
+    end
+
+    if get_option("statusline", { win = win }) ~= statusline then
+      set_option("statusline", statusline, { win = win })
+    end
   end
 
   autocmd({ "BufDelete", "BufWipeout" }, {
     group = group,
     callback = function(args)
       local buf = args.buf
-
-      stop_git(buffers[buf] or {})
       redraw_pending[buf] = nil
       buffers[buf] = nil
     end,
   })
 
-  autocmd({ "BufEnter", "BufFilePost", "BufWritePost" }, {
+  autocmd({ "BufEnter", "BufWinEnter" }, {
     group = group,
     callback = function(args)
-      local buffer = buffers[args.buf]
-
-      if buffer then
-        update_all(buffer)
-        return
-      end
-
-      install(0, initialize(args.buf))
+      install(0, args.buf)
     end,
   })
 
-  autocmd("BufWinEnter", {
+  autocmd("BufFilePost", {
     group = group,
     callback = function(args)
-      install(0, buffers[args.buf] or initialize(args.buf))
+      local buf = args.buf
+      local b = vim.b[buf]
+
+      if b.gitsigns_head ~= nil or b.gitsigns_status_dict ~= nil or b.gitsigns_status ~= nil then
+        b.gitsigns_head = nil
+        b.gitsigns_status_dict = nil
+        b.gitsigns_status = nil
+      end
+
+      local buffer = buffers[buf]
+
+      if not buffer then
+        return
+      end
+
+      update_file(buffer)
+      update_git(buffer)
+      refresh(buffer)
+    end,
+  })
+
+  autocmd("BufWritePost", {
+    group = group,
+    callback = function(args)
+      update_buffer(args.buf, update_file)
     end,
   })
 
@@ -439,20 +378,37 @@ do
     end,
   })
 
+  autocmd("FileType", {
+    group = group,
+    callback = function(args)
+      update_buffer(args.buf, update_filetype)
+    end,
+  })
+
   autocmd({ "LspAttach", "LspDetach" }, {
     group = group,
     callback = function(args)
+      local detached = args.event == "LspDetach" and args.data and args.data.client_id or nil
+
+      if detached then
+        local client = lsp.get_client_by_id(detached)
+        if not client or client:is_stopped() then
+          clear_lsp_progress(detached)
+        end
+      end
+
       local buffer = buffers[args.buf]
 
       if not buffer then
         return
       end
 
-      local detached = args.event == "LspDetach" and args.data.client_id or nil
-
       update_lsp(buffer, detached)
-      if buffer.lsp == "" then
+      if buffer.lsp == "" or not has_lsp_progress(buffer.bufnr, detached) then
         buffer.progress = ""
+        buffer.spinner = 0
+      elseif buffer.progress == "" then
+        update_lsp_progress(buffer, true)
       end
       update_diagnostics(buffer)
       refresh(buffer)
@@ -462,14 +418,26 @@ do
   autocmd("LspProgress", {
     group = group,
     callback = function(args)
-      local client = lsp.get_client_by_id(args.data.client_id)
+      local data = args.data
+      local params = data and data.params
+      local value = params and params.value
+      local kind = type(value) == "table" and value.kind or nil
+
+      if kind ~= "begin" and kind ~= "report" and kind ~= "end" then
+        return
+      end
+
+      local client_id = data.client_id
+      local client = client_id and lsp.get_client_by_id(client_id)
 
       if not client then
         return
       end
 
+      local running = track_lsp_progress(client_id, params.token, kind)
+
       for bufnr in next, client.attached_buffers do
-        update_buffer(bufnr, update_lsp_progress, args)
+        update_buffer(bufnr, update_lsp_progress, running)
       end
     end,
   })
@@ -487,14 +455,14 @@ do
     group = group,
     pattern = "GitSignsUpdate",
     callback = function(args)
-      update_buffer(args.buf, update_git)
+      local buf = args.data and args.data.buffer or args.buf
+      update_buffer(buf, update_git)
     end,
   })
 
   local wins = api.nvim_list_wins()
   for i = 1, #wins do
     local win = wins[i]
-    local buf = api.nvim_win_get_buf(win)
-    install(win, buffers[buf] or initialize(buf))
+    install(win, api.nvim_win_get_buf(win))
   end
 end

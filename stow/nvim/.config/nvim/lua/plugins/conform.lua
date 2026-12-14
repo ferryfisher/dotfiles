@@ -14,7 +14,13 @@ return {
 
   opts = {
     default_format_opts = { lsp_format = "fallback" },
+    formatters = {
+      shfmt = {
+        prepend_args = { "-ci", "-bn" },
+      },
+    },
     formatters_by_ft = {
+      bash = { "shfmt" },
       c = { "clang-format" },
       cpp = { "clang-format" },
       css = { "prettier" },
@@ -29,11 +35,12 @@ return {
       ocaml = { "ocamlformat" },
       python = { "ruff_fix", "ruff_format" },
       rust = { "rustfmt" },
+      sh = { "shfmt" },
+      toml = { "taplo" },
       typescript = { "prettier" },
       yaml = { "prettier" },
     },
     format_on_save = {
-      lsp_format = "fallback",
       timeout_ms = 500,
     },
   },

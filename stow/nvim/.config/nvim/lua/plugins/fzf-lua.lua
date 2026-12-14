@@ -2,6 +2,13 @@ return {
   "ibhagwan/fzf-lua",
   cmd = { "FzfLua" },
 
+  init = function()
+    vim.ui.select = function(...)
+      require("fzf-lua").register_ui_select()
+      return vim.ui.select(...)
+    end
+  end,
+
   keys = {
     {
       "<leader>fb",

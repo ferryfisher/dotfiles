@@ -3,10 +3,13 @@ local g = vim.g
 
 vim.loader.enable()
 
-g.editorconfig = false
-
 g.mapleader = " "
 g.maplocalleader = " "
+
+g.loaded_node_provider = 0
+g.loaded_perl_provider = 0
+g.loaded_python3_provider = 0
+g.loaded_ruby_provider = 0
 
 require("main")
 
@@ -46,7 +49,6 @@ require("lazy").setup("plugins", {
         "editorconfig",
         "gzip",
         "matchit",
-        "netrw",
         "netrwPlugin",
         "rplugin",
         "tarPlugin",

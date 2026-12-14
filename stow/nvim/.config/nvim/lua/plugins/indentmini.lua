@@ -1,5 +1,5 @@
 return {
   "nvimdev/indentmini.nvim",
-  event = "BufReadPre",
+  event = { "BufReadPre", "BufNewFile" },
   opts = { only_current = true },
 }
