@@ -2,19 +2,14 @@ package.path = "/run/current-system/sw/share/hammerspoon/Spoons/?.spoon/init.lua
 
 local PaperWM = assert(hs.loadSpoon("PaperWM"), "PaperWM.spoon could not be loaded.")
 local alert = hs.alert
-alert.defaultStyle = {
-  strokeWidth = 2,
-  strokeColor = { white = 1, alpha = 0.65 },
-  fillColor = { white = 0, alpha = 0.75 },
-  textColor = { white = 1, alpha = 0.75 },
-  textFont = ".AppleSystemUIFont",
-  textSize = 15,
-  radius = 15,
-  atScreenEdge = 2,
-  fadeInDuration = 0,
-  fadeOutDuration = 0,
-  padding = nil,
-}
+local style = alert.defaultStyle
+style.strokeColor = { white = 1, alpha = 0.65 }
+style.textColor = { white = 1, alpha = 0.75 }
+style.textSize = 15
+style.radius = 15
+style.atScreenEdge = 2
+style.fadeInDuration = 0
+style.fadeOutDuration = 0
 local modal = hs.hotkey.modal.new({ "alt" }, "space")
 
 local actions = PaperWM.actions.actions()

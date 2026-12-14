@@ -32,17 +32,11 @@ vim.api.nvim_set_option_value("runtimepath", lazypath, {
 })
 
 require("lazy").setup("plugins", {
-  change_detection = { enabled = false, notify = false },
+  change_detection = { enabled = false },
   defaults = { lazy = true },
   rocks = { enabled = false },
 
   performance = {
-    reset_packpath = true,
-
-    cache = {
-      enabled = true,
-    },
-
     rtp = {
       disabled_plugins = {
         "dir",

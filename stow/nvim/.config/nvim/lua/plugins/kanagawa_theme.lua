@@ -1,15 +1,10 @@
-local italic = { italic = true }
-
 return {
   "rebelot/kanagawa.nvim",
 
   opts = {
     colors = { theme = { all = { ui = { bg_gutter = "NONE" } } } },
-    commentStyle = italic,
-    keywordStyle = italic,
     statementStyle = { bold = false },
     transparent = true,
-    terminalColors = true,
 
     overrides = function(colors)
       local c = require("kanagawa.lib.color")
@@ -41,12 +36,11 @@ return {
         LineNr = { fg = theme.syn.comment },
         LazyNormal = { bg = ui.bg_m3, fg = ui.fg_dim },
         NormalFloat = { bg = "NONE" },
-        Pmenu = { fg = ui.shade0, bg = ui.bg_dim },
-        PmenuKind = { fg = ui.shade0, bg = ui.bg_dim },
-        PmenuExtra = { fg = ui.shade0, bg = ui.bg_dim },
-        PmenuSel = { fg = "NONE", bg = ui.bg_reverse },
-        PmenuKindSel = { fg = "NONE", bg = ui.bg_reverse },
-        PmenuExtraSel = { fg = "NONE", bg = ui.bg_reverse },
+        Pmenu = { bg = ui.bg_dim },
+        PmenuKind = { bg = ui.bg_dim },
+        PmenuExtra = { bg = ui.bg_dim },
+        PmenuKindSel = { fg = "NONE" },
+        PmenuExtraSel = { fg = "NONE" },
         PmenuSbar = { bg = ui.bg_m1 },
         PmenuThumb = { bg = ui.bg_p1 },
         WinSeparator = { fg = theme.syn.comment, bg = "NONE" },

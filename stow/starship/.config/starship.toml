@@ -1,4 +1,3 @@
 [character]
 success_symbol = "[λ](bold blue)"
 error_symbol = "[λ](bold red)"
-format = "$symbol "
