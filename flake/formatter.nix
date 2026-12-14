@@ -11,10 +11,9 @@ treefmt.withConfig {
       "*.gitignore"
       "*.lock"
       "*.lock.json"
-      ".gitmodules"
       ".tack/default.nix"
       "LICENSE"
-      "stow/hammerspoon/.hammerspoon/Spoons/PaperWM.spoon/*"
+      "stow/nvim/.config/nvim/lsp/*"
     ];
 
     formatter = {
@@ -77,6 +76,8 @@ treefmt.withConfig {
 
       statix = {
         command = pkgs.writeShellScript "statix-fix" ''
+          set -euo pipefail
+
           for file in "$@"; do
             statix fix "$file"
           done
