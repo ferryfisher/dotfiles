@@ -1,10 +1,23 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 
 {
   imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
 
+  environment.systemPath = lib.mkOrder 1100 [
+    "${config.homebrew.prefix}/bin"
+    "${config.homebrew.prefix}/sbin"
+  ];
+
   nix-homebrew = {
     enable = true;
+    enableBashIntegration = false;
+    enableFishIntegration = false;
+    enableZshIntegration = false;
     mutableTaps = false;
     package = inputs.homebrew;
     user = config.me.mainUser;
