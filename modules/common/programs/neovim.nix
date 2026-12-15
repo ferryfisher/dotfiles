@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  inputs',
+  pkgs,
+  ...
+}:
 
 let
   rev = builtins.substring 0 12 inputs._meta.neovim.rev;
@@ -19,12 +24,12 @@ in
           '@NVIM_VERSION_PRERELEASE@' '-nightly+${rev}'
         '';
       }))
+      inputs'.nib.packages.default
     ]
     ++ (with pkgs; [
       asm-lsp
       clang-tools
       lua-language-server
-      nixd
       nixfmt
       ocamlPackages.ocaml-lsp
       ocamlPackages.ocamlformat

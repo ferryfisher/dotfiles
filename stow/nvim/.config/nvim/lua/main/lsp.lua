@@ -68,7 +68,7 @@ lsp.enable({
   "asm-lsp",
   "clangd",
   "lua_ls",
-  "nixd",
+  "nib",
   "ocamllsp",
   "rust_analyzer",
 })
