@@ -24,6 +24,10 @@ url = "github:nix-darwin/nix-darwin"
 type = "fetch"
 url = "github:neovim/neovim/nightly"
 
+[inputs.nib]
+omit_inputs = ["fenix"]
+url = "github:manic-systems/nib"
+
 [inputs.nix-homebrew]
 omit_inputs = ["brew-src"]
 url = "github:zhaofengli/nix-homebrew"

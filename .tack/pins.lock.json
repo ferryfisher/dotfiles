@@ -5,6 +5,7 @@
     "homebrew-cask": "github:Homebrew/homebrew-cask",
     "homebrew-core": "github:Homebrew/homebrew-core",
     "neovim": "github:neovim/neovim/nightly",
+    "nib": "github:manic-systems/nib",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst",
     "paperwm-spoon": "github:mogenson/PaperWM.spoon",
@@ -14,9 +15,9 @@
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "0f13334274c6c670d300fbe7d1fef7d806e43465",
-    "narHash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4=",
-    "lastModified": 1797128794,
+    "rev": "ae70586711ad0be3f5a17b542809c9bc190f207a",
+    "narHash": "sha256-7KdsVYT/7OLM3q+UHeRBkc1SDps+5JZVy4s41kUjAI4=",
+    "lastModified": 1797294600,
     "public": true
   },
   "homebrew": {
@@ -64,13 +65,22 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "add9e7ef4caf3f5931ea46836d2bf3a4468c913f",
-    "narHash": "sha256-NrCM2aLiPD2IF6nx3ULSHwJ3NZmvLSc1sfXLcb78vWg=",
-    "lastModified": 1797122675,
+    "rev": "43e4047e8dc1fb314984f5f01058c567dc5660ad",
+    "narHash": "sha256-GuZPFeC6z3wKaYSeOimcFMM+SOWaZSeN0B065gPK6v0=",
+    "lastModified": 1797303859,
     "archive": {
-      "hash": "sha256-FB5jsz0ayu//RuEfAKA0JqXCXGAAESCXSlK4Ql8f0lU=",
-      "outHash": "sha256-xf/+apqgX6xrKhQRDa7bzxQWo69jHINMUZ/W56H3KEA="
+      "hash": "sha256-d9UM3esxNhnbWB08BTlefGkNPxPP22iNwwJXuVK7HSc=",
+      "outHash": "sha256-RJrUsFOBaMCDYEW87CSWH9FrX3Vlen7Rf7HURoLERP4="
     },
+    "public": true
+  },
+  "nib": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "nib",
+    "rev": "c03c6f4ca1e68c273b6992353b646f97ecccd39e",
+    "narHash": "sha256-W8FxnpKK6Fq5wNxKAfv0UH5hJHaVIFveH8iZRk1ZjA0=",
+    "lastModified": 1797363942,
     "public": true
   },
   "nix-homebrew": {
@@ -84,10 +94,10 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1140914.5845f98838c9/nixexprs.tar.zst?lastModified=1797024251&rev=5845f98838c97f955775009bea141c8e442b692c",
-    "rev": "5845f98838c97f955775009bea141c8e442b692c",
-    "narHash": "sha256-xAEEzGwcA8fmOi+Ru9FYV3NxOk5dY4TaR9F99weRPB4=",
-    "lastModified": 1797024251
+    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1142587.898d20eb2558/nixexprs.tar.zst?lastModified=1797256537&rev=898d20eb25585b8c1943adfe41b3da52a14f4575",
+    "rev": "898d20eb25585b8c1943adfe41b3da52a14f4575",
+    "narHash": "sha256-Cgxxxm9EB9jTt3/FJOT5jAc2Dqi0uwKp9qDfQN5aQyA=",
+    "lastModified": 1797256537
   },
   "paperwm-spoon": {
     "type": "github",
