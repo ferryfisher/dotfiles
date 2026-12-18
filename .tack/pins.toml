@@ -10,11 +10,11 @@ tag = "{version}"
 url = "github:Homebrew/brew"
 
 [inputs.brew.homebrew-cask]
-frozen = "a487129426e945a1e6bd055409605a98765ba8d3"
+frozen = "286a3f2ad90209efdc484fdf5d0db20b600fa519"
 url = "github:Homebrew/homebrew-cask"
 
 [inputs.brew.homebrew-core]
-frozen = "2bafa89b70dc22f3c7a99bf34cd5e4ebbc3f2b1e"
+frozen = "1ee652d425d24cba49ab09e9d4b39f4531846eb6"
 url = "github:Homebrew/homebrew-core"
 
 [inputs.darwin]
