@@ -1,15 +1,27 @@
 {
   importModules,
-  inputs,
   lib,
 }:
 
 let
-  inherit (inputs)
-    darwin
-    nixpkgs
-    self
-    ;
+  inherit (builtins) intersectAttrs mapAttrs;
+
+  perSystemAttrs = {
+    apps = null;
+    checks = null;
+    devShells = null;
+    formatter = null;
+    legacyPackages = null;
+    packages = null;
+  };
+in
+{
+  hostsDir,
+  inputs,
+  modulesDir,
+}:
+let
+  inherit (inputs) darwin nixpkgs;
 
   mkSystem =
     {
@@ -22,30 +34,27 @@ let
       system ? defaultSystem,
     }:
     let
-      inputs' = builtins.mapAttrs (
+      inputs' = mapAttrs (
         _: input:
-        lib.attrsets.genAttrs (builtins.filter (cat: (input.${cat} or { }) ? ${system}) [
-          "apps"
-          "checks"
-          "devShells"
-          "formatter"
-          "legacyPackages"
-          "packages"
-        ]) (cat: input.${cat}.${system})
-      ) inputs;
+        if input._type or null == "flake" then
+          mapAttrs (_: attrs: attrs.${system}) (intersectAttrs perSystemAttrs input)
+        else
+          input
+      ) (intersectAttrs inputs._meta inputs);
     in
     eval {
       modules = importModules [
-        (self + "/hosts/${host}")
-        (self + "/modules/common")
-        (self + "/modules/${moduleSet}")
+        (hostsDir + "/${host}")
+        (modulesDir + "/common")
+        (modulesDir + "/${moduleSet}")
         {
-          networking.hostName = host;
+          _file = ./mk-system.nix;
+          networking.hostName = lib.mkDefault host;
           nixpkgs.hostPlatform = system;
         }
       ];
 
-      specialArgs = { inherit inputs inputs' self; };
+      specialArgs = { inherit inputs inputs'; };
     };
 in
 {

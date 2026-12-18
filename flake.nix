@@ -1,5 +1,5 @@
 {
   description = "ferry nix config";
 
-  outputs = { self, ... }: import ./. ((import ./.tack) // { inherit self; });
+  outputs = { self, ... }: import ./. { inherit self; };
 }

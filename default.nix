@@ -1,9 +1,18 @@
-inputs:
+{
+  inputs ? import ./.tack,
+  self,
+}:
 
 let
-  inherit (inputs) nixpkgs self;
+  inherit (inputs) nixpkgs;
   inherit (nixpkgs) lib;
-  inherit (self.lib) mkSystem;
+
+  selfLib = import ./lib { inherit lib; };
+  mkSystem = selfLib.mkSystem {
+    inherit inputs;
+    hostsDir = ./hosts;
+    modulesDir = ./modules;
+  };
 
   systems = [
     "aarch64-darwin"
@@ -26,5 +35,5 @@ in
 
   formatter = forAllSystems (pkgs: pkgs.callPackage ./flake/formatter.nix { });
 
-  lib = import ./lib { inherit inputs lib; };
+  lib = selfLib;
 }
