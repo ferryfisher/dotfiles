@@ -1,6 +1,6 @@
 {
-  lib,
   runCommandLocal,
+  self,
   stow,
 }:
 
@@ -8,11 +8,6 @@ runCommandLocal "stow-check"
   {
     __structuredAttrs = true;
     strictDeps = true;
-
-    src = lib.fileset.toSource {
-      root = ../../stow;
-      fileset = lib.fileset.difference ../../stow (lib.fileset.maybeMissing ../../stow/ssh/.ssh/conf.d);
-    };
 
     nativeBuildInputs = [ stow ];
   }
@@ -22,7 +17,7 @@ runCommandLocal "stow-check"
     export HOME="$TMPDIR/home"
     mkdir -p "$HOME"
 
-    cd "$src"
+    cd "${self}/stow"
     stow --no-folding --target="$HOME" */
 
     broken="$(find -L "$HOME" -type l)"
