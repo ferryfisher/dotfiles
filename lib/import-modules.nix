@@ -17,8 +17,6 @@ concatMap (
     [ entry ]
   else if readFileType entry == "directory" then
     filter (file: isNix (toString file)) (lib.filesystem.listFilesRecursive entry)
-  else if isNix (toString entry) then
-    [ entry ]
   else
-    [ ]
+    lib.optionals (isNix (toString entry)) [ entry ]
 )
