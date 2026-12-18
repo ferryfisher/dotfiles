@@ -1,26 +1,28 @@
 {
-  gitMinimal,
   runCommandLocal,
   self,
-  stdenv,
+  stdenvNoCC,
 }:
 
+let
+  locale = if stdenvNoCC.buildPlatform.isDarwin then "en_US.UTF-8" else "C.UTF-8";
+in
 runCommandLocal "fmt-check"
   {
     __structuredAttrs = true;
     strictDeps = true;
 
+    env = {
+      LANG = locale;
+      LC_ALL = locale;
+    };
+
     nativeBuildInputs = [
-      gitMinimal
-      self.formatter.${stdenv.hostPlatform.system}
+      self.formatter.${stdenvNoCC.hostPlatform.system}
     ];
   }
   ''
     set -euo pipefail
-
-    export GIT_CONFIG_GLOBAL=/dev/null
-    export GIT_CONFIG_SYSTEM=/dev/null
-    export GIT_ATTR_NOSYSTEM=1
 
     worktree="$TMPDIR/src"
     cp -R "${self}/." "$worktree"
@@ -28,17 +30,11 @@ runCommandLocal "fmt-check"
     cd "$worktree"
 
     rm -rf .git
-    git init -q
-    git config user.name Nix
-    git config user.email nix@localhost
-    git add -A
-    git commit -qm init
 
-    treefmt --version
-    printf ' '
-    treefmt --no-cache
+    printf '%s\n' "$(treefmt --version)"
+    treefmt --no-cache --walk=filesystem
 
-    git diff --exit-code
+    diff -ru --no-dereference -x .git "${self}" "$worktree"
 
     touch "$out"
   ''

@@ -40,6 +40,7 @@ treefmt.withConfig {
           "*.yaml"
           "*.yml"
         ];
+        priority = 2;
       };
 
       shellcheck = {
@@ -75,14 +76,10 @@ treefmt.withConfig {
       };
 
       statix = {
-        command = pkgs.writeShellScript "statix-fix" ''
-          set -euo pipefail
-
-          for file in "$@"; do
-            statix fix "$file"
-          done
-        '';
+        command = "statix";
+        options = [ "fix" ];
         includes = [ "*.nix" ];
+        no-positional-arg-support = true;
         priority = 2;
       };
 
@@ -101,6 +98,7 @@ treefmt.withConfig {
         command = "typos";
         options = [ "--write-changes" ];
         includes = [ "*.md" ];
+        priority = 1;
       };
     };
   };
