@@ -10,6 +10,8 @@
     enable = true;
     silent = true;
 
+    nix-direnv.package = pkgs.nix-direnv.override { nix = config.nix.package; };
+
     settings.global.strict_env = true;
 
     direnvrcExtra = ''

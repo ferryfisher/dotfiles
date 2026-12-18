@@ -2,10 +2,9 @@
 
 {
   environment.systemPackages = with pkgs; [
-    antigravity-cli
     bat
     cargo
-    fastfetch
+    fastfetch-unwrapped
     fd
     fzf
     git
@@ -17,6 +16,5 @@
     rustc
     rustfmt
     starship
-    yazi
   ];
 }
